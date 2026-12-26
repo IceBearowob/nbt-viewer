@@ -18,8 +18,12 @@ public final class NbtViewerCompat {
 		);
 	}
 
+	public static Screen getScreen(Minecraft client) {
+		return client.gui != null ? client.gui.screen() : null;
+	}
+
 	public static boolean hasNoScreen(Minecraft client) {
-		return client.gui.screen() == null;
+		return getScreen(client) == null;
 	}
 
 	public static void openScreen(Minecraft client, Screen screen) {

@@ -2,6 +2,7 @@ package ice.nbtviewer.client.mixin;
 
 import ice.nbtviewer.client.NbtViewerClient;
 import ice.nbtviewer.client.NbtViewerConfig;
+import ice.nbtviewer.client.compat.HoveredItemProvider;
 import ice.nbtviewer.client.compat.NbtViewerCompat;
 import ice.nbtviewer.client.gui.NbtScreen;
 import ice.nbtviewer.client.util.NbtCapture;
@@ -18,26 +19,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin {
+public abstract class AbstractContainerScreenMixin implements HoveredItemProvider {
 	@Shadow protected abstract SlotWidget getHoveredSlot();
 	@Shadow protected abstract SlotWidget getFocusedSlotWidget();
 
-	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-	private void nbtViewer$showItemNbt(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-		if (!NbtViewerConfig.enabled()) {
-			return;
-		}
-		if (!NbtViewerClient.showNbt.matches(event)) {
-			return;
-		}
+	@Override
+	public ItemStack nbtViewer$getHoveredItem() {
 		SlotWidget slotWidget = getHoveredSlot();
 		if (slotWidget == null) {
 			slotWidget = getFocusedSlotWidget();
 		}
-		if (slotWidget == null || slotWidget.slot().getItem().isEmpty()) {
+		return slotWidget != null ? slotWidget.slot().getItem() : ItemStack.EMPTY;
+	}
+
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	private void nbtViewer$showItemNbt(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		if (!NbtViewerConfig.enabled() || !NbtViewerClient.showNbt.matches(event)) {
 			return;
 		}
-		ItemStack stack = slotWidget.slot().getItem();
+		ItemStack stack = nbtViewer$getHoveredItem();
+		if (stack.isEmpty()) {
+			return;
+		}
 		CompoundTag tag = NbtCapture.captureItem(Minecraft.getInstance(), stack);
 		Minecraft.getInstance().execute(() -> NbtViewerCompat.setScreen(
 			Minecraft.getInstance(), new NbtScreen(stack.getHoverName(), tag)));
