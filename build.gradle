@@ -1,7 +1,25 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom'
 	id 'maven-publish'
 }
+
+def target = findProperty('target') ?: property('default_target')
+def targetFile = file("versions/${target}.properties")
+if (!targetFile.exists()) {
+	throw new GradleException("Unknown target '${target}'. Expected ${targetFile}")
+}
+def targetProps = new Properties()
+targetFile.withInputStream { targetProps.load(it) }
+
+def mcVersion = targetProps.getProperty('minecraft_version')
+def mcRange = targetProps.getProperty('minecraft_range')
+def loaderVersion = targetProps.getProperty('loader_version')
+def fabricApiVersion = targetProps.getProperty('fabric_api_version')
+def modmenuVersion = targetProps.getProperty('modmenu_version')
+def yaclVersion = targetProps.getProperty('yacl_version')
+def compatDirs = targetProps.getProperty('compat_dirs').split(',').collect { it.trim() }
+
+version = "${project.mod_version}-${mcVersion}"
 
 repositories {
 	maven { url = "https://maven.terraformersmc.com/releases" }
@@ -24,23 +42,37 @@ loom {
 	}
 }
 
-dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+sourceSets {
+	client {
+		java {
+			compatDirs.each { dir ->
+				srcDir "src/compat/${dir}/java"
+			}
+		}
+	}
+}
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-	implementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	implementation "net.fabricmc:fabric-loader:${loaderVersion}"
+
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+	implementation "com.terraformersmc:modmenu:${modmenuVersion}"
+	implementation "dev.isxander:yet-another-config-lib:${yaclVersion}"
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def modVersion = project.version
+	inputs.property "version", modVersion
+	inputs.property "minecraft_range", mcRange
+	inputs.property "loader_version", loaderVersion
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand(
+			"version": modVersion,
+			"minecraft_range": mcRange,
+			"loader_version": loaderVersion
+		)
 	}
 }
 

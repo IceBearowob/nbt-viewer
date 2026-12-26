@@ -1,16 +1,16 @@
 package ice.nbtviewer.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import ice.nbtviewer.client.compat.CompatScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
 /** Screen used to display formatted NBT and copy its compact representation. */
-public final class NbtScreen extends Screen {
+public final class NbtScreen extends CompatScreen {
     private final String formatted;
     private final String compact;
     private final String[] lines;
@@ -185,7 +185,7 @@ public final class NbtScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContent(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, width, height, 0xFF202020);
 
         int panelWidth = Math.min(760, width - 40);
@@ -226,7 +226,6 @@ public final class NbtScreen extends Screen {
         int thumbTop = scrollbarThumbTop();
         graphics.fill(left + panelWidth + 4, top, left + panelWidth + 8, top + panelHeight, 0xFF303038);
         graphics.fill(left + panelWidth + 3, thumbTop, left + panelWidth + 9, thumbTop + thumb, 0xFFAAAAAA);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override

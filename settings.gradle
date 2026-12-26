@@ -7,6 +7,20 @@ pluginManagement {
 		mavenCentral()
 		gradlePluginPortal()
 	}
+
+	def baseProps = new Properties()
+	new File(settingsDir, 'gradle.properties').withInputStream { baseProps.load(it) }
+	def target = startParameter.projectProperties['target'] ?: baseProps.getProperty('default_target')
+	def targetFile = new File(settingsDir, "versions/${target}.properties")
+	if (!targetFile.exists()) {
+		throw new GradleException("Unknown target '${target}'. Expected ${targetFile}")
+	}
+	def targetProps = new Properties()
+	targetFile.withInputStream { targetProps.load(it) }
+
+	plugins {
+		id 'net.fabricmc.fabric-loom' version targetProps.getProperty('loom_version')
+	}
 }
 
 // Should match your modid
