@@ -18,6 +18,7 @@ public class NbtViewerClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		NbtViewerConfig.load();
 		showNbt = KeyMappingHelper.registerKeyMapping(NbtViewerCompat.createShowNbtKey());
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

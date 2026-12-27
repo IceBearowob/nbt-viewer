@@ -16,14 +16,12 @@ def mcRange = targetProps.getProperty('minecraft_range')
 def loaderVersion = targetProps.getProperty('loader_version')
 def fabricApiVersion = targetProps.getProperty('fabric_api_version')
 def modmenuVersion = targetProps.getProperty('modmenu_version')
-def yaclVersion = targetProps.getProperty('yacl_version')
 def compatDirs = targetProps.getProperty('compat_dirs').split(',').collect { it.trim() }
 
 version = "${project.mod_version}-${mcVersion}"
 
 repositories {
 	maven { url = "https://maven.terraformersmc.com/releases" }
-	maven { url = "https://maven.isxander.dev/releases" }
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -58,7 +56,6 @@ dependencies {
 
 	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 	implementation "com.terraformersmc:modmenu:${modmenuVersion}"
-	implementation "dev.isxander:yet-another-config-lib:${yaclVersion}"
 }
 
 processResources {
